@@ -52,7 +52,7 @@ func (cli *CLI) Run(args []string) int {
 
 	flags.StringVar(&awsKey, "secret-access-key", "", "Please specify secret access key of aws")
 	flags.StringVar(&awsID, "access-key-id", "", "Please specify access key id of aws")
-	flags.StringVar(&region, "region", "ap-northeast-1", "Please specify region of aws")
+	flags.StringVar(&region, "region", "", "Please specify region of aws")
 	flags.StringVar(&bucket, "bucket", "", "Please specify bucket of aws s3")
 	flags.StringVar(&path, "path", "/", "Please specify path of aws s3")
 	flags.IntVar(&concurrency, "concurrency", 5, "Upload concurrency")
@@ -104,6 +104,11 @@ func newSthree(id, key, region, bucket, path string, concurrency int) (*sthree, 
 	assignEnv(&key, "AWS_SECRET_ACCESS_KEY")
 	assignEnv(&region, "AWS_REGION")
 	assignEnv(&bucket, "AWS_BUCKET")
+
+	// Set default region if not specified
+	if region == "" {
+		region = "ap-northeast-1"
+	}
 
 	s := &sthree{
 		AccessKeyID:     id,

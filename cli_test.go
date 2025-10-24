@@ -141,3 +141,61 @@ func Test_lotateFileName(t *testing.T) {
 		})
 	}
 }
+
+func Test_newSthree_region(t *testing.T) {
+	tests := []struct {
+		name       string
+		region     string
+		envRegion  string
+		wantRegion string
+	}{
+		{
+			name:       "explicit region specified",
+			region:     "us-west-2",
+			envRegion:  "",
+			wantRegion: "us-west-2",
+		},
+		{
+			name:       "env AWS_REGION is used",
+			region:     "",
+			envRegion:  "eu-west-1",
+			wantRegion: "eu-west-1",
+		},
+		{
+			name:       "default to ap-northeast-1",
+			region:     "",
+			envRegion:  "",
+			wantRegion: "ap-northeast-1",
+		},
+		{
+			name:       "explicit region overrides env",
+			region:     "us-east-1",
+			envRegion:  "eu-west-1",
+			wantRegion: "us-east-1",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Setup
+			oldEnv := os.Getenv("AWS_REGION")
+			defer os.Setenv("AWS_REGION", oldEnv)
+
+			if tt.envRegion != "" {
+				os.Setenv("AWS_REGION", tt.envRegion)
+			} else {
+				os.Unsetenv("AWS_REGION")
+			}
+
+			// Execute
+			s, err := newSthree("test-id", "test-key", tt.region, "test-bucket", "/", 5)
+
+			// Verify
+			if err != nil {
+				t.Fatalf("newSthree() error = %v", err)
+			}
+			if s.Region != tt.wantRegion {
+				t.Errorf("Region = %v, want %v", s.Region, tt.wantRegion)
+			}
+		})
+	}
+}
